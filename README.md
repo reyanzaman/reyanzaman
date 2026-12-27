@@ -2,9 +2,9 @@
 
 <img src="assets/header.svg" width="100%" alt="Reyan Zaman (Khandoker Ashik Uz Zaman) — software development, AI, research" />
 
-<a href="https://reyanzaman.com/"><img src="https://img.shields.io/badge/Portfolio-131D38?style=for-the-badge&amp;logo=vercel&amp;logoColor=6EE7EF" alt="Portfolio"/></a>
-<a href="https://www.linkedin.com/in/ka-zaman/"><img src="https://img.shields.io/badge/LinkedIn-131D38?style=for-the-badge&amp;logo=linkedin&amp;logoColor=A899FF" alt="LinkedIn"/></a>
-<a href="https://github.com/reyanzaman?tab=repositories"><img src="https://img.shields.io/badge/Repositories-131D38?style=for-the-badge&amp;logo=github&amp;logoColor=6EE7EF" alt="Repositories"/></a>
+<a href="https://reyanzaman.com/"><img src="assets/portfolio.svg" width="30%" alt="Portfolio"/></a>
+<a href="https://www.linkedin.com/in/ka-zaman/"><img src="assets/linkedin.svg" width="30%" alt="LinkedIn"/></a>
+<a href="https://github.com/reyanzaman?tab=repositories"><img src="assets/repos.svg" width="30%" alt="Repositories"/></a>
 
 <img src="assets/about.svg" width="100%" alt="Developer, researcher and project manager at Yuzee; web applications, AI systems, and design" />
 <img src="assets/toolkit.svg" width="100%" alt="Technical toolkit: Next.js, React, TypeScript, JavaScript, Tailwind CSS, Node.js, Python, LangChain, OpenAI, MySQL, Neon, AWS S3, Vercel" />
