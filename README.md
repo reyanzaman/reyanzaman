@@ -29,6 +29,8 @@
 
 <a href="https://github.com/reyanzaman"><img src="assets/terminal/activity-summary.svg" width="100%" alt="Real GitHub contribution telemetry: totals, streak and weekly activity"/></a>
 
-<img src="assets/terminal/signature.svg" width="100%" alt="Reyan Zaman’s dragon signature — green binary code with glitch animation. Build, learn, repeat." />
+<img src="assets/terminal/signature-v2.svg" width="100%" alt="Reyan Zaman’s dragon signature — green binary code with glitch animation." />
+
+<img src="assets/terminal/footer.svg" width="100%" alt="Session complete — build, learn, repeat." />
 
 </div>
