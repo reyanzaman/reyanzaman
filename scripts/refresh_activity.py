@@ -1,7 +1,8 @@
 """Render a summary of Reyan's real GitHub contribution data.
 
 The workflow reads the same public contribution calendar as GitHub profiles.
-It validates the calendar's displayed total against every daily count. No private
+The headline is GitHub's displayed total; daily metrics use the actual calendar cells.
+If the two temporarily differ, the graphic labels the discrepancy. No private
 repository details or access tokens are used to fetch contribution data.
 A failed validation leaves the previous image untouched.
 """
@@ -100,16 +101,21 @@ def parse_public_calendar(document):
     actual = sum(count for _, count in days)
     if not totals:
         raise ValueError(f"GitHub profile total not found; parsed {actual} contributions across {len(days)} days")
-    if actual not in totals:
-        raise ValueError(f"GitHub displays {totals}; calendar cells sum to {actual}")
-    return days
+    if len(set(totals)) != 1:
+        raise ValueError("Conflicting totals in GitHub profile headings")
+    headline_total = totals[0]
+    if headline_total != actual:
+        print(f"GitHub displays {headline_total}; calendar cells sum to {actual}")
+    return days, headline_total
 
 def load_calendar():
     document = fetch(f"https://github.com/users/{USER}/contributions").decode("utf-8")
-    return parse_public_calendar(document), "GitHub profile calendar"
+    days, total = parse_public_calendar(document)
+    return days, total, "GitHub profile calendar"
 
-def render(days, source):
-    total = sum(count for _, count in days)
+def render(days, source, profile_total=None):
+    daily_total = sum(count for _, count in days)
+    total = daily_total if profile_total is None else profile_total
     active = sum(count > 0 for _, count in days)
     peak = max(count for _, count in days)
     longest = streak = 0
@@ -154,7 +160,7 @@ def render(days, source):
             pieces.append(label(x(i),322,day.strftime("%b"),11,"#8eb2a1",anchor="middle"))
         if value:
             pieces.append(f'<circle cx="{x(i):.1f}" cy="{y(value):.1f}" r="2.2" fill="#74e5dc"><title>Week of {day}: {value} contributions</title></circle>')
-    pieces.append(label(32,340,"Same rolling window as GitHub profile",11,"#8eb2a1"))
+    pieces.append(label(32,340,(f"Daily cells: {daily_total} · GitHub headline: {total}" if daily_total != total else "Same rolling window as GitHub profile"),11,"#8eb2a1"))
     pieces.append(label(888,340,"Refreshes hourly",11,"#56f2a5",anchor="end"))
     pieces.append("</svg>")
     return "".join(pieces)
@@ -166,9 +172,10 @@ if __name__ == "__main__":
     if args.snapshot:
         entries = json.loads(args.snapshot.read_text(encoding="utf-8"))
         days, source = validated_days(entries), "GitHub profile calendar"
+        profile_total = sum(n for _, n in days)
     else:
-        days, source = load_calendar()
-    print(f"Validated {sum(n for _, n in days)} contributions from {days[0][0]} through {days[-1][0]}")
+        days, profile_total, source = load_calendar()
+    print(f"GitHub profile total {profile_total}; daily cells {sum(n for _, n in days)} from {days[0][0]} through {days[-1][0]}")
     # Do not overwrite a newer profile snapshot with a cached or older date range.
     if ASSET.exists() and not args.snapshot:
         previous = ASSET.read_text(encoding="utf-8")
@@ -178,6 +185,6 @@ if __name__ == "__main__":
             if days[-1][0] < previous_end:
                 print(f"Retaining newer snapshot through {previous_end}")
                 raise SystemExit(0)
-    image = render(days, source)
+    image = render(days, source, profile_total)
     ASSET.parent.mkdir(parents=True, exist_ok=True)
     ASSET.write_text(image + "\n", encoding="utf-8")
