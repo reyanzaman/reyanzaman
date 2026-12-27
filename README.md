@@ -27,10 +27,8 @@
 
 <img src="assets/terminal/research.svg" width="100%" alt="Research interests: machine learning, IoT security and data-driven education; creative design and animation" />
 
-[Google Scholar](https://scholar.google.com/citations?user=7VNpVMsAAAAJ&hl=en) · [QuBAN research dataset on Zenodo](https://doi.org/10.5281/zenodo.10051055) · [Development portfolio](https://www.reyanzaman.com/content/developer)
-
 <a href="https://github.com/reyanzaman"><img src="assets/terminal/activity-summary.svg" width="100%" alt="Real GitHub contribution telemetry: totals, streak and weekly activity"/></a>
 
-<img src="assets/terminal/footer.svg" width="100%" alt="Session complete — build, learn, repeat." />
+<img src="assets/terminal/signature.svg" width="100%" alt="Reyan Zaman’s dragon signature — green binary code with glitch animation. Build, learn, repeat." />
 
 </div>
