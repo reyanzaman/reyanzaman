@@ -16,7 +16,7 @@
 
 <div align="center">
 
-<a href="https://github.com/reyanzaman/jia-job-intelligence-assistant"><img src="assets/terminal/jia-selected.svg" width="49%" alt="JIA — AI career intelligence" /></a>
+<a href="https://github.com/reyanzaman/jia-job-intelligence-assistant"><img src="assets/terminal/jia-award.svg" width="49%" alt="JIA — AI career intelligence; 1st Place Award — Xiamen University Malaysia AI Agent Innovation Competition 2026" /></a>
 <a href="https://github.com/reyanzaman/PaltaQ-v2"><img src="assets/terminal/palta-selected.svg" width="49%" alt="PaltaQ-v2 — AI-powered education" /></a>
 
 <a href="https://github.com/reyanzaman/XMUM-Hangouts"><img src="assets/terminal/hangouts.svg" width="49%" alt="XMUM Hangouts — Campus connections" /></a>
