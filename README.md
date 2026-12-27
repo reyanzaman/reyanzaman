@@ -16,15 +16,14 @@
 
 <div align="center">
 
-<a href="https://github.com/reyanzaman/jia-job-intelligence-assistant"><img src="assets/terminal/jia.svg" width="49%" alt="Jia — AI career intelligence" /></a>
-<a href="https://github.com/reyanzaman/PaltaQ-v2"><img src="assets/terminal/palta.svg" width="49%" alt="PaltaQ — AI-powered education" /></a>
-
-<a href="https://github.com/reyanzaman/PDF-GPT-Chatbot"><img src="assets/terminal/pdf.svg" width="49%" alt="PDF-GPT — Document intelligence" /></a>
-<a href="https://github.com/reyanzaman/QuBAN-AI-Classifier"><img src="assets/terminal/quban.svg" width="49%" alt="QuBAN — Machine learning research" /></a>
+<a href="https://github.com/reyanzaman/jia-job-intelligence-assistant"><img src="assets/terminal/jia-selected.svg" width="49%" alt="JIA — AI career intelligence" /></a>
+<a href="https://github.com/reyanzaman/PaltaQ-v2"><img src="assets/terminal/palta-selected.svg" width="49%" alt="PaltaQ-v2 — AI-powered education" /></a>
 
 <a href="https://github.com/reyanzaman/XMUM-Hangouts"><img src="assets/terminal/hangouts.svg" width="49%" alt="XMUM Hangouts — Campus connections" /></a>
-<a href="https://github.com/reyanzaman/IUB-Analytics-System"><img src="assets/terminal/iub.svg" width="49%" alt="IUB Analytics — Data analytics" /></a>
+<img src="assets/terminal/rehn-private.svg" width="49%" alt="Rehn Trauringe v2 — private project showcase" />
 
+<a href="https://github.com/reyanzaman/hereway"><img src="assets/terminal/hereway.svg" width="49%" alt="Hereway — Business web platform" /></a>
+<a href="https://github.com/reyanzaman/ngram-site"><img src="assets/terminal/ngram.svg" width="49%" alt="N-gram Search — Quran text exploration" /></a>
 
 <img src="assets/terminal/research.svg" width="100%" alt="Research interests: machine learning, IoT security and data-driven education; creative design and animation" />
 
