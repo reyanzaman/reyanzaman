@@ -20,7 +20,7 @@
 <a href="https://github.com/reyanzaman/PaltaQ-v2"><img src="assets/terminal/palta-selected.svg" width="49%" alt="PaltaQ-v2 — AI-powered education" /></a>
 
 <a href="https://github.com/reyanzaman/XMUM-Hangouts"><img src="assets/terminal/hangouts.svg" width="49%" alt="XMUM Hangouts — Campus connections" /></a>
-<a href="https://github.com/reyanzaman/rehn-trauringe-v2"><img src="assets/terminal/rehn.svg" width="49%" alt="Rehn Trauringe v2 — Jewellery and timepieces" /></a>
+<a href="https://github.com/reyanzaman/Penny"><img src="assets/terminal/penny.svg" width="49%" alt="Penny — Local-first Android and web expense tracker" /></a>
 
 <a href="https://github.com/reyanzaman/hereway"><img src="assets/terminal/hereway.svg" width="49%" alt="Hereway — Business web platform" /></a>
 <a href="https://github.com/reyanzaman/ngram-site"><img src="assets/terminal/ngram.svg" width="49%" alt="N-gram Search — Quran text exploration" /></a>
