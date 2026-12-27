@@ -30,7 +30,7 @@
 
 [Google Scholar](https://scholar.google.com/citations?user=7VNpVMsAAAAJ&hl=en) · [QuBAN research dataset on Zenodo](https://doi.org/10.5281/zenodo.10051055) · [Development portfolio](https://www.reyanzaman.com/content/developer)
 
-<a href="https://github.com/reyanzaman"><img src="assets/terminal/activity.svg" width="100%" alt="GitHub contribution activity"/></a>
+<a href="https://github.com/reyanzaman"><img src="assets/terminal/activity-summary.svg" width="100%" alt="Real GitHub contribution telemetry: totals, streak and weekly activity"/></a>
 
 <img src="assets/terminal/footer.svg" width="100%" alt="Session complete — build, learn, repeat." />
 
