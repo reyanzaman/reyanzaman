@@ -3,7 +3,7 @@ name: Refresh contribution telemetry
 on:
   workflow_dispatch:
   schedule:
-    - cron: "17 1 * * *"
+    - cron: "17 * * * *"
   push:
     branches: [main]
     paths:
@@ -29,8 +29,6 @@ jobs:
           persist-credentials: true
       - name: Refresh from GitHub contribution data
         run: python3 scripts/refresh_activity.py
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
       - name: Validate and publish the graphic
         run: |
           python3 -c "import xml.etree.ElementTree as ET; ET.parse('assets/terminal/activity-summary.svg')"
