@@ -81,5 +81,5 @@ def render(calendar):
 
 if __name__ == "__main__":
     image = render(load_calendar())
-    destination = pathlib.Path("assets/activity.svg")
+    destination = pathlib.Path("assets/terminal/activity.svg")
     destination.write_text(image + "\n", encoding="utf-8")
