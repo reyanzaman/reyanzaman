@@ -49,27 +49,28 @@ class PublicCalendar(HTMLParser):
         self.cells = []
         self.labels = {}
         self.tooltip = None
-        self.heading = []
-        self.in_heading = False
+        self.headings = []
+        self.heading = None
 
     def handle_starttag(self, tag, attrs):
         values = dict(attrs)
-        if tag == "h2" and values.get("id") == "js-contribution-activity-description":
-            self.in_heading = True
+        if tag in ("h2", "h3"):
+            self.heading = []
         if tag == "td" and values.get("data-date"):
             self.cells.append((values["data-date"], values.get("id"), values.get("aria-labelledby")))
         if tag == "tool-tip":
             self.tooltip = (values.get("for"), values.get("id"), [])
 
     def handle_data(self, data):
-        if self.in_heading:
+        if self.heading is not None:
             self.heading.append(data)
         if self.tooltip:
             self.tooltip[2].append(data)
 
     def handle_endtag(self, tag):
-        if tag == "h2" and self.in_heading:
-            self.in_heading = False
+        if tag in ("h2", "h3") and self.heading is not None:
+            self.headings.append(" ".join("".join(self.heading).split()))
+            self.heading = None
         if tag == "tool-tip" and self.tooltip:
             target, identifier, chunks = self.tooltip
             label = " ".join("".join(chunks).split())
@@ -94,10 +95,13 @@ def parse_public_calendar(document):
             count = int(match.group(1).replace(",", ""))
         entries.append({"date": date, "contributionCount": count})
     days = validated_days(entries)
-    headline = " ".join("".join(parser.heading).split())
-    total = re.search(r"([\d,]+) contributions? in the last year", headline)
-    if not total or int(total.group(1).replace(",", "")) != sum(count for _, count in days):
-        raise ValueError("Daily counts do not match GitHub's displayed profile total")
+    totals = [re.search(r"([\d,]+) contributions? in the last year", heading) for heading in parser.headings]
+    totals = [int(match.group(1).replace(",", "")) for match in totals if match]
+    actual = sum(count for _, count in days)
+    if not totals:
+        raise ValueError(f"GitHub profile total not found; parsed {actual} contributions across {len(days)} days")
+    if actual not in totals:
+        raise ValueError(f"GitHub displays {totals}; calendar cells sum to {actual}")
     return days
 
 def load_calendar():
@@ -164,6 +168,16 @@ if __name__ == "__main__":
         days, source = validated_days(entries), "GitHub profile calendar"
     else:
         days, source = load_calendar()
+    print(f"Validated {sum(n for _, n in days)} contributions from {days[0][0]} through {days[-1][0]}")
+    # Do not overwrite a newer profile snapshot with a cached or older date range.
+    if ASSET.exists() and not args.snapshot:
+        previous = ASSET.read_text(encoding="utf-8")
+        match = re.search(r"(?:through | – )(\d{2} [A-Za-z]{3} \d{4})", previous)
+        if match:
+            previous_end = dt.datetime.strptime(match.group(1), "%d %b %Y").date()
+            if days[-1][0] < previous_end:
+                print(f"Retaining newer snapshot through {previous_end}")
+                raise SystemExit(0)
     image = render(days, source)
     ASSET.parent.mkdir(parents=True, exist_ok=True)
     ASSET.write_text(image + "\n", encoding="utf-8")
