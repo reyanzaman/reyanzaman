@@ -1,8 +1,8 @@
 """Render a summary of Reyan's real GitHub contribution data.
 
-The workflow queries GitHub's GraphQL contribution calendar. If that API is
-unavailable to the repository token, it reads GitHub's public calendar instead.
-Neither path uses invented counts or exposes private repository names or tokens.
+The workflow reads the same public contribution calendar as GitHub profiles.
+It validates the calendar's displayed total against every daily count. No private
+repository details or access tokens are used to fetch contribution data.
 A failed validation leaves the previous image untouched.
 """
 import argparse
@@ -11,31 +11,20 @@ import html
 from html.parser import HTMLParser
 import json
 import math
-import os
 from pathlib import Path
 import re
 import urllib.request
 
 USER = "reyanzaman"
 ASSET = Path("assets/terminal/activity-summary.svg")
-QUERY = """query($login: String!) {
-  user(login: $login) {
-    contributionsCollection {
-      contributionCalendar {
-        totalContributions
-        weeks { contributionDays { date contributionCount } }
-      }
-    }
-  }
-}"""
 
-def fetch(url, payload=None, token=None):
-    headers = {"User-Agent": "kauz-profile-activity"}
-    if token:
-        headers["Authorization"] = "Bearer " + token
-    if payload is not None:
-        headers["Content-Type"] = "application/json"
-    request = urllib.request.Request(url, data=payload, headers=headers)
+def fetch(url):
+    headers = {
+        "User-Agent": "kauz-profile-activity",
+        "Accept-Language": "en-US",
+        "Cache-Control": "no-cache",
+    }
+    request = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(request, timeout=30) as response:
         return response.read()
 
@@ -47,26 +36,12 @@ def validated_days(days):
         if type(count) is not int or count < 0 or date in counts:
             raise ValueError("Invalid or duplicate contribution entry")
         counts[date] = count
-    if not 350 <= len(counts) <= 367:
+    if not 365 <= len(counts) <= 367:
         raise ValueError("Expected a complete annual calendar")
     ordered = sorted(counts.items())
     if (ordered[-1][0] - ordered[0][0]).days != len(ordered) - 1:
         raise ValueError("Calendar is missing days")
     return ordered
-
-def load_graphql():
-    token = os.environ.get("GITHUB_TOKEN")
-    if not token:
-        raise RuntimeError("GITHUB_TOKEN is not available")
-    payload = json.dumps({"query": QUERY, "variables": {"login": USER}}).encode()
-    result = json.loads(fetch("https://api.github.com/graphql", payload, token))
-    if result.get("errors") or not result.get("data", {}).get("user"):
-        raise RuntimeError("GitHub GraphQL calendar unavailable")
-    calendar = result["data"]["user"]["contributionsCollection"]["contributionCalendar"]
-    days = validated_days([day for week in calendar["weeks"] for day in week["contributionDays"]])
-    if sum(count for _, count in days) != calendar["totalContributions"]:
-        raise ValueError("Calendar totals do not match")
-    return days
 
 class PublicCalendar(HTMLParser):
     def __init__(self):
@@ -74,19 +49,27 @@ class PublicCalendar(HTMLParser):
         self.cells = []
         self.labels = {}
         self.tooltip = None
+        self.heading = []
+        self.in_heading = False
 
     def handle_starttag(self, tag, attrs):
         values = dict(attrs)
+        if tag == "h2" and values.get("id") == "js-contribution-activity-description":
+            self.in_heading = True
         if tag == "td" and values.get("data-date"):
             self.cells.append((values["data-date"], values.get("id"), values.get("aria-labelledby")))
         if tag == "tool-tip":
             self.tooltip = (values.get("for"), values.get("id"), [])
 
     def handle_data(self, data):
+        if self.in_heading:
+            self.heading.append(data)
         if self.tooltip:
             self.tooltip[2].append(data)
 
     def handle_endtag(self, tag):
+        if tag == "h2" and self.in_heading:
+            self.in_heading = False
         if tag == "tool-tip" and self.tooltip:
             target, identifier, chunks = self.tooltip
             label = " ".join("".join(chunks).split())
@@ -96,9 +79,9 @@ class PublicCalendar(HTMLParser):
                 self.labels[identifier] = label
             self.tooltip = None
 
-def load_public_calendar():
+def parse_public_calendar(document):
     parser = PublicCalendar()
-    parser.feed(fetch(f"https://github.com/users/{USER}/contributions").decode("utf-8"))
+    parser.feed(document)
     entries = []
     for date, target, label_id in parser.cells:
         label = parser.labels.get(target) or parser.labels.get(label_id) or ""
@@ -110,14 +93,16 @@ def load_public_calendar():
                 raise ValueError("Missing GitHub contribution count")
             count = int(match.group(1).replace(",", ""))
         entries.append({"date": date, "contributionCount": count})
-    return validated_days(entries)
+    days = validated_days(entries)
+    headline = " ".join("".join(parser.heading).split())
+    total = re.search(r"([\d,]+) contributions? in the last year", headline)
+    if not total or int(total.group(1).replace(",", "")) != sum(count for _, count in days):
+        raise ValueError("Daily counts do not match GitHub's displayed profile total")
+    return days
 
 def load_calendar():
-    try:
-        return load_graphql(), "GitHub GraphQL API"
-    except (OSError, ValueError, RuntimeError, KeyError, TypeError):
-        print("GraphQL calendar unavailable; checking GitHub's public profile calendar.")
-        return load_public_calendar(), "GitHub public calendar"
+    document = fetch(f"https://github.com/users/{USER}/contributions").decode("utf-8")
+    return parse_public_calendar(document), "GitHub profile calendar"
 
 def render(days, source):
     total = sum(count for _, count in days)
@@ -145,7 +130,7 @@ def render(days, source):
         return f'<text x="{x_pos}" y="{y_pos}" font-size="{size}" fill="{color}" font-weight="{weight}" text-anchor="{anchor}">{html.escape(str(value))}</text>'
     pieces = ['<svg xmlns="http://www.w3.org/2000/svg" width="920" height="350" viewBox="0 0 920 350" role="img" aria-label="GitHub contribution telemetry"><title>Real GitHub contribution telemetry: annual totals, activity days, longest streak and peak day</title><defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#07130f"/><stop offset="1" stop-color="#030906"/></linearGradient><linearGradient id="wave" x2="0" y2="1"><stop stop-color="#36ba77" stop-opacity=".48"/><stop offset="1" stop-color="#36ba77" stop-opacity="0"/></linearGradient><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#6be5af" stroke-opacity=".035"/></pattern><style>text{font-family:Consolas,Liberation Mono,monospace}</style></defs><rect x="1" y="1" width="918" height="348" rx="9" fill="url(#bg)" stroke="#22553d"/><rect x="2" y="2" width="916" height="346" rx="8" fill="url(#grid)"/>']
     pieces.append(label(32,40,"Contribution telemetry",24,"#e0ffec",700))
-    pieces.append(label(32,64,f"{source} · through {days[-1][0]:%d %b %Y}",14,"#8eb2a1"))
+    pieces.append(label(32,64,f"{source} · {days[0][0]:%d %b %Y} – {days[-1][0]:%d %b %Y}",14,"#8eb2a1"))
     pieces.append('<path d="M32 80H888" stroke="#22553d"/><path d="M32 80h72" stroke="#56f2a5" stroke-width="3"/>')
     for i,(value,name) in enumerate([(total,"Contributions"),(active,"Active days"),(longest,"Longest streak (days)"),(peak,"Busiest day")]):
         xp = 32 + i * 219
@@ -165,8 +150,8 @@ def render(days, source):
             pieces.append(label(x(i),322,day.strftime("%b"),11,"#8eb2a1",anchor="middle"))
         if value:
             pieces.append(f'<circle cx="{x(i):.1f}" cy="{y(value):.1f}" r="2.2" fill="#74e5dc"><title>Week of {day}: {value} contributions</title></circle>')
-    pieces.append(label(32,340,"Annual rolling window · GitHub counts only",11,"#8eb2a1"))
-    pieces.append(label(888,340,"Updated daily",11,"#56f2a5",anchor="end"))
+    pieces.append(label(32,340,"Same rolling window as GitHub profile",11,"#8eb2a1"))
+    pieces.append(label(888,340,"Refreshes hourly",11,"#56f2a5",anchor="end"))
     pieces.append("</svg>")
     return "".join(pieces)
 
@@ -176,7 +161,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.snapshot:
         entries = json.loads(args.snapshot.read_text(encoding="utf-8"))
-        days, source = validated_days(entries), "Verified GitHub calendar"
+        days, source = validated_days(entries), "GitHub profile calendar"
     else:
         days, source = load_calendar()
     image = render(days, source)
