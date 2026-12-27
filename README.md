@@ -8,7 +8,7 @@
 <a href="https://github.com/reyanzaman?tab=repositories"><img src="assets/terminal/repos.svg" width="23.8%" alt="Repositories"/></a>
 
 <img src="assets/terminal/about.svg" width="100%" alt="Developer, researcher and project manager at Yuzee; web applications, AI systems, and design" />
-<img src="assets/terminal/toolkit.svg" width="100%" alt="Technical toolkit: Next.js, React, TypeScript, JavaScript, Tailwind CSS, Node.js, Python, LangChain, OpenAI, MySQL, Neon, AWS S3, Vercel" />
+<img src="assets/terminal/toolkit-expanded.svg" width="100%" alt="Technical and creative toolkit: Next.js, React, TypeScript, JavaScript, Tailwind CSS, Node.js, Python, LangChain, OpenAI, MySQL, Neon, AWS S3, Vercel; 3D modelling, animation, graphic design, branding, 2D game art; Adobe Photoshop, Adobe Illustrator, Adobe Premiere Pro, Blender" />
 
 </div>
 
@@ -25,7 +25,7 @@
 <a href="https://github.com/reyanzaman/hereway"><img src="assets/terminal/hereway.svg" width="49%" alt="Hereway — Business web platform" /></a>
 <a href="https://github.com/reyanzaman/ngram-site"><img src="assets/terminal/ngram.svg" width="49%" alt="N-gram Search — Quran text exploration" /></a>
 
-<img src="assets/terminal/research.svg" width="100%" alt="Research interests: machine learning, IoT security and data-driven education; creative design and animation" />
+<img src="assets/terminal/research-focus.svg" width="100%" alt="Research interests: machine learning, IoT security and data-driven education" />
 
 <a href="https://github.com/reyanzaman"><img src="assets/terminal/activity-summary.svg" width="100%" alt="Real GitHub contribution telemetry: totals, streak and weekly activity"/></a>
 
