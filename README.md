@@ -8,7 +8,7 @@
 <a href="https://github.com/reyanzaman?tab=repositories"><img src="assets/terminal/repos.svg" width="23.8%" alt="Repositories"/></a>
 
 <img src="assets/terminal/about.svg" width="100%" alt="Developer, researcher and project manager at Yuzee; web applications, AI systems, and design" />
-<img src="assets/terminal/toolkit-v3.svg" width="100%" alt="Technical and creative toolkit: Next.js, React, TypeScript, JavaScript, Tailwind CSS, Node.js; Python, AI Agents, n8n, Jira; MySQL, NoSQL Databases, AWS S3, Vercel, Netlify, Render; 3D modelling, animation, graphic design, branding, 2D game art; Adobe Photoshop, Adobe Illustrator, Adobe Premiere Pro, Adobe XD, Figma, Blender, Substance Painter, Unreal Engine 5" />
+<img src="assets/terminal/toolkit-v4.svg" width="100%" alt="Technical and creative toolkit: Next.js, React, TypeScript, JavaScript, Tailwind CSS, Node.js; Python, AI Agents, n8n, Jira; SQL Databases, NoSQL Databases, AWS, DevOps; 3D modelling, animation, graphic design, branding, 2D game art; Adobe Photoshop, Adobe Illustrator, Adobe Premiere Pro, Adobe XD, Figma, Blender, Substance Painter, Unreal Engine 5" />
 
 </div>
 
