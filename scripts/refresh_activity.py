@@ -14,6 +14,7 @@ import json
 import math
 from pathlib import Path
 import re
+import time
 import urllib.request
 
 USER = "reyanzaman"
@@ -37,9 +38,13 @@ def validated_days(days):
         if type(count) is not int or count < 0 or date in counts:
             raise ValueError("Invalid or duplicate contribution entry")
         counts[date] = count
-    if not 365 <= len(counts) <= 367:
-        raise ValueError("Expected a complete annual calendar")
     ordered = sorted(counts.items())
+    # GitHub's rolling-year calendar can start on a week boundary, adding
+    # up to six padding days to the nominal year. Preserve the actual dates
+    # GitHub returns so the headline and weekly chart use the same calendar.
+    if not 364 <= len(ordered) <= 373:
+        period = f"{ordered[0][0]} through {ordered[-1][0]}" if ordered else "empty"
+        raise ValueError(f"Expected a complete annual calendar; got {len(ordered)} days ({period})")
     if (ordered[-1][0] - ordered[0][0]).days != len(ordered) - 1:
         raise ValueError("Calendar is missing days")
     return ordered
@@ -109,9 +114,18 @@ def parse_public_calendar(document):
     return days, headline_total
 
 def load_calendar():
-    document = fetch(f"https://github.com/users/{USER}/contributions").decode("utf-8")
-    days, total = parse_public_calendar(document)
-    return days, total, "GitHub profile calendar"
+    # GitHub can transiently return a partial or cached calendar. Retry before
+    # failing; never replace the current asset with incomplete data.
+    for attempt in range(3):
+        try:
+            document = fetch(f"https://github.com/users/{USER}/contributions").decode("utf-8")
+            days, total = parse_public_calendar(document)
+            return days, total, "GitHub profile calendar"
+        except (OSError, ValueError) as exc:
+            if attempt == 2:
+                raise
+            print(f"Calendar fetch attempt {attempt + 1} failed: {exc}; retrying")
+            time.sleep(10 * (attempt + 1))
 
 def render(days, source, profile_total=None):
     daily_total = sum(count for _, count in days)
@@ -161,7 +175,7 @@ def render(days, source, profile_total=None):
         if value:
             pieces.append(f'<circle cx="{x(i):.1f}" cy="{y(value):.1f}" r="2.2" fill="#74e5dc"><title>Week of {day}: {value} contributions</title></circle>')
     pieces.append(label(32,340,(f"Daily cells: {daily_total} · GitHub headline: {total}" if daily_total != total else "Same rolling window as GitHub profile"),11,"#8eb2a1"))
-    pieces.append(label(888,340,"Refreshes hourly",11,"#56f2a5",anchor="end"))
+    pieces.append(label(888,340,"Refreshes daily",11,"#56f2a5",anchor="end"))
     pieces.append("</svg>")
     return "".join(pieces)
 
